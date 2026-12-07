@@ -104,7 +104,7 @@ open goal. Deleting is strictly better than keeping a vacuous placeholder.
 |===
 
 * *Plan*: construct each concretely, discharging the `BoundedNat 0 100` /
-`NonEmptyString` / `Confidence` obligations with `by decide` or `by norm++_++num`. These
+`NonEmptyString` / `Confidence` obligations with `by decide` or `by omega` (`norm++_++num` is Mathlib and is not available). These
 are the _demonstrations_ of the repo's central claim ("invalid insert won't compile"),
 so leaving them asserted defeats their purpose. Lowest difficulty, highest
 credibility-per-unit-effort of the three groups — *do these first after D1*.
