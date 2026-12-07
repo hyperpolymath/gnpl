@@ -9,10 +9,20 @@ against this repository: *19 soundness-relevant escape hatches detected*, of whi
 *16 were real Lean `axiom` declarations* and 3 were detector false positives (§(e)).
 
 *Recounted 2026-12-07* by searching `src/` and `test/` for `axiom` declarations (the
-estate checker was not rerun): *7 `axiom` declarations remain*. Ten of the original 16
+estate checker was not rerun): *7 `axiom` declarations remained*. Ten of the original 16
 are now `def`s or are gone (all eight D2 items, `evidenceSchema`, and D4's
-`inferredInsertTypesMatch`), and one axiom that the original enumeration did not list is
-present (`float_beq_sound`, D5). `deserializeIR` is a `def` that returns an error: it is
+`inferredInsertTypesMatch`), and one axiom that the original enumeration did not list was
+present (`float_beq_sound`, then recorded as D5).
+
+*D5 was closed on 2026-12-07*, after that recount: `float_beq_sound` is deleted, so
+*6 `axiom` declarations remain* (D1 and the five D3 items). The bounds of
+`TypeExpr.boundedFloat` are now exact `Decimal`s with derived decidable equality in place
+of `Float`s, and `typeExprBeq_sound` is proved without a project axiom. A `#guard_msgs`
+check in `src/GqlDt/TypeChecker.lean` fails the build if that lemma's axioms change from
+`[propext, Quot.sound]`. Type equality on these bounds is structural: `5e-1` and `50e-2`
+are different bounds.
+
+`deserializeIR` is a `def` that returns an error: it is
 no longer an axiom and is still not implemented.
 
 === Read this first
@@ -20,19 +30,16 @@ no longer an axiom and is still not implemented.
 `lake build` is green and Lean reports *no incomplete proofs* — no `sorry` is reached in
 any proof position. That is true, and it is *not* the same as "the proofs are done".
 
-Lean's `sorry` warning does not fire on `axiom`. This repository declares 7 axioms, and
+Lean's `sorry` warning does not fire on `axiom`. This repository declares 6 axioms, and
 *none of them is a necessary axiom* in the policy's §(c) sense (function extensionality,
-classical choice, an extraction boundary). Six are *stubs* — declarations written
-to make the file compile while the implementation or proof was deferred. The seventh,
-`float_beq_sound`, is an assumed lemma that is refutable (D5). Two consequences
+classical choice, an extraction boundary). All six are *stubs* — declarations written
+to make the file compile while the implementation or proof was deferred. One consequence
 that must not be understated:
 
-[arabic]
-. *`executePreservesTypes` is OPEN, not proved.* It is an `axiom`, and its conclusion is
+* *`executePreservesTypes` is OPEN, not proved.* It is an `axiom`, and its conclusion is
 `True`, with the body commented `-- Placeholder`. It reads like a type-safety soundness
 theorem and discharges no obligation whatsoever. It is the most misleading item in this
 list.
-. *`float_beq_sound` is inconsistent with compiled evaluation.* See D5.
 
 Similarly, the worked examples in `TypeSafeQueries.lean` — the ones whose comments claim
 `✓ Type-safe INSERT with valid score` and demonstrate that an out-of-range score
@@ -109,20 +116,6 @@ are the _demonstrations_ of the repo's central claim ("invalid insert won't comp
 so leaving them asserted defeats their purpose. Lowest difficulty, highest
 credibility-per-unit-effort of the three groups — *do these first after D1*.
 
-[[d5--refutable-float-equality-axiom]]
-==== D5 — Refutable Float equality axiom
-
-* `src/GqlDt/TypeChecker.lean:80` — `private axiom float_beq_sound (a b : Float) : a.beq b = true → a = b`
-** *Status*: *OPEN*. Not in the 2026-07-21 enumeration; found by the 2026-12-07 recount.
-** *Kind*: assumed lemma, used by `typeExprBeq_sound` for the `boundedFloat` case.
-** *Why it matters*: `Float.beq` is IEEE equality, which holds for `0.0` and `-0.0`.
-The axiom therefore gives `0.0 = -0.0`, and with `native_decide` that yields `False`
-(`1.0 / 0.0` and `1.0 / -0.0` compare unequal). Checked on Lean 4.15.0 with a restated
-copy of the axiom: `#print axioms` reports `float_beq_sound`, `propext`,
-`Classical.choice`, `Lean.ofReduceBool`. No proof in this repository was found to
-exploit it.
-** *Plan*: not decided. Not addressed by the change that recorded it.
-
 [[e-detector-false-positives--no-action]]
 === (e) Detector false positives — no action
 
@@ -154,7 +147,7 @@ The two checks answer different questions and both are needed:
 |===
 |Check |Question |Current answer
 |`scripts/check-lean-proofs.sh --build-log` |Does Lean report any incomplete proof (`sorry`/`sorryAx`)? |*No* ✅
-|`standards/scripts/check-trusted-base.sh` |How large is the unproven trusted base (`axiom`)? |*7 axioms* by the 2026-12-07 recount (checker not rerun; it reported 16 on 2026-07-21) ❌
+|`standards/scripts/check-trusted-base.sh` |How large is the unproven trusted base (`axiom`)? |*6 axioms* by the 2026-12-07 recount, less D5 closed the same day (checker not rerun; it reported 16 on 2026-07-21) ❌
 |===
 
 A green proof gate here means "nothing is admitted mid-proof". It does *not* mean

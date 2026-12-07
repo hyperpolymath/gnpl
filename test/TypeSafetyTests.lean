@@ -141,6 +141,33 @@ theorem typeSafeQueriesPreserveInvariants {schema : Schema} (stmt : InsertStmt s
   intro i
   exact valueInvariant_holds (stmt.values.get i)
 
+-- Type-level bounds have sound, decidable equality (no Float axiom).
+-- The bounds of `boundedFloat` are exact `Decimal`s, so `typeExprBeq` decides `=`.
+example : TypeExpr.boundedFloat ⟨0, 0⟩ ⟨5, 1⟩ = TypeExpr.boundedFloat ⟨0, 0⟩ ⟨5, 1⟩ :=
+  (typeExprBeq_iff _ _).mp rfl
+
+example : TypeExpr.boundedFloat ⟨0, 0⟩ ⟨5, 1⟩ ≠ TypeExpr.boundedFloat ⟨0, 0⟩ ⟨6, 1⟩ :=
+  fun h => Bool.noConfusion ((typeExprBeq_iff _ _).mpr h)
+
+def test_bound_equality : IO Unit := do
+  let unit := TypeExpr.boundedFloat ⟨0, 0⟩ ⟨1, 0⟩
+  GnplTest.check "boundedFloat equals itself"
+    (typeExprBeq unit (.boundedFloat ⟨0, 0⟩ ⟨1, 0⟩))
+  GnplTest.check "boundedFloat with a different upper bound is a different type"
+    (!typeExprBeq unit (.boundedFloat ⟨0, 0⟩ ⟨2, 0⟩))
+  GnplTest.check "boundedFloat with a different lower bound is a different type"
+    (!typeExprBeq unit (.boundedFloat ⟨-1, 0⟩ ⟨1, 0⟩))
+  -- Zero has one sign: the 0.0 / -0.0 collision that refuted the old axiom cannot be written.
+  GnplTest.check "negated zero mantissa is the same bound"
+    (typeExprBeq (.boundedFloat ⟨-0, 0⟩ ⟨1, 0⟩) unit)
+  -- Documented limit: equality is structural, so 0.5 and 0.50 are distinct bounds.
+  GnplTest.check "bounds are compared structurally (5e-1 is not 50e-2)"
+    (!typeExprBeq (.boundedFloat ⟨0, 0⟩ ⟨5, 1⟩) (.boundedFloat ⟨0, 0⟩ ⟨50, 2⟩))
+  GnplTest.check "boundedFloat is not boundedNat"
+    (!typeExprBeq unit (.boundedNat 0 1))
+  GnplTest.check "vector of boundedFloat compares element type and length"
+    (typeExprBeq (.vector unit 3) (.vector unit 3) && !typeExprBeq (.vector unit 3) (.vector unit 4))
+
 -- Run all tests
 def main : IO UInt32 := do
   IO.println "=== GQLdt Type Safety Tests ==="
@@ -161,6 +188,10 @@ def main : IO UInt32 := do
 
   IO.println "Test 4: Execution safety"
   test_execution_safety
+  IO.println ""
+
+  IO.println "Test 5: Type-level bound equality"
+  test_bound_equality
   IO.println ""
 
   IO.println "=== Type-safety tests completed ==="
