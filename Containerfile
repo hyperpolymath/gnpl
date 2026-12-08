@@ -51,7 +51,7 @@ COPY . /workspace/
 WORKDIR /workspace/bridge
 RUN zig build && test -f zig-out/lib/liblith_bridge.a
 
-# Build Lean 4 project (fetches mathlib on first run)
+# Build Lean 4 project
 WORKDIR /workspace
 RUN lake build
 
