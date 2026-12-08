@@ -49,6 +49,24 @@ instance : Inhabited InferredType where
 -- Core Type Definitions (Ordered by Dependencies)
 -- ============================================================================
 
+/-- Exact decimal `mantissa × 10^(-scale)`, used for type-level bounds.
+
+    Bounds that appear inside a `TypeExpr` must have decidable, *sound* equality,
+    because type equality is decided on them (`typeExprBeq`). `Float` does not
+    qualify: `Float.beq` is IEEE equality, so it equates `0.0` with `-0.0` (which
+    are distinguishable) and makes `NaN` unequal to itself. Equality here is
+    structural: `⟨5, 1⟩` and `⟨50, 2⟩` both denote 0.5 and are *different* bounds.
+    That is conservative (never equates distinct values); normalise before
+    constructing if representation-independence is wanted.
+-/
+structure Decimal where
+  mantissa : Int
+  scale : Nat
+  deriving DecidableEq, Repr
+
+instance : ToString Decimal where
+  toString d := if d.scale = 0 then s!"{d.mantissa}" else s!"{d.mantissa}e-{d.scale}"
+
 -- Type expressions (indexed by actual Lean 4 types)
 -- NO DEPENDENCIES - Define first
 inductive TypeExpr where
@@ -61,7 +79,7 @@ inductive TypeExpr where
   | timestamp : TypeExpr
   -- Refinement types
   | boundedNat : (min max : Nat) → TypeExpr
-  | boundedFloat : (min max : Float) → TypeExpr
+  | boundedFloat : (min max : Decimal) → TypeExpr
   | nonEmptyString : TypeExpr
   | confidence : TypeExpr
   -- Dependent types
@@ -89,8 +107,9 @@ def typeExprToString : TypeExpr → String
 instance : ToString TypeExpr where
   toString := typeExprToString
 
--- DecidableEq instance for TypeExpr
--- Note: Floats use bitwise equality (Float.beq) which may not match mathematical equality
+-- Boolean equality test for TypeExpr.
+-- Every payload (Nat, Decimal) has decidable structural equality, so this test is
+-- an equivalence with `=`: see `typeExprBeq_iff` in GqlDt.TypeChecker.
 def typeExprBeq : TypeExpr → TypeExpr → Bool
   | .nat, .nat => true
   | .int, .int => true
@@ -100,7 +119,7 @@ def typeExprBeq : TypeExpr → TypeExpr → Bool
   | .uuid, .uuid => true
   | .timestamp, .timestamp => true
   | .boundedNat min1 max1, .boundedNat min2 max2 => min1 == min2 && max1 == max2
-  | .boundedFloat min1 max1, .boundedFloat min2 max2 => min1.beq min2 && max1.beq max2
+  | .boundedFloat min1 max1, .boundedFloat min2 max2 => min1 == min2 && max1 == max2
   | .nonEmptyString, .nonEmptyString => true
   | .confidence, .confidence => true
   | .vector t1 n1, .vector t2 n2 => typeExprBeq t1 t2 && n1 == n2

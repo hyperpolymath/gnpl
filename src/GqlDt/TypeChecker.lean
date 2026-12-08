@@ -71,28 +71,47 @@ private def findWithMem {α : Type} (l : List α) (p : α → Bool)
       | none => none
 
 -- Soundness: typeExprBeq is a faithful equality test.
--- When typeExprBeq a b = true, we know a = b. Proved by exhaustive
--- structural induction on TypeExpr.
--- Note: typeExprBeq_sound is proved by cases on TypeExpr. For boundedFloat,
--- Float.beq soundness is assumed (IEEE 754 bitwise equality is faithful for
--- our purposes; NaN edge cases don't arise in schema type expressions).
--- For vector, we recurse. All other cases are discharged by simp.
-private axiom float_beq_sound (a b : Float) : a.beq b = true → a = b
-
-private theorem typeExprBeq_sound (a b : TypeExpr) (h : typeExprBeq a b = true) : a = b := by
+-- When typeExprBeq a b = true, we know a = b. Proved by cases on TypeExpr,
+-- with no axiom: every payload (Nat, Decimal) has decidable structural
+-- equality. For vector, we recurse. All other cases are discharged by simp.
+--
+-- History: bounds of boundedFloat used to be `Float`, compared with
+-- `Float.beq`, and this theorem rested on
+--   axiom float_beq_sound (a b : Float) : a.beq b = true → a = b
+-- which is refutable (IEEE equality holds for 0.0 and -0.0, which are
+-- distinguishable) and proved `False`. The bounds are now exact `Decimal`s.
+theorem typeExprBeq_sound (a b : TypeExpr) (h : typeExprBeq a b = true) : a = b := by
   cases a <;> cases b <;> simp [typeExprBeq] at h <;> (try rfl) <;> (try exact absurd h Bool.noConfusion)
   -- Remaining goals: parametric constructors with conjunction hypotheses
-  -- boundedNat: simp already converted BEq to propositional Nat equality
+  -- boundedNat / boundedFloat: simp already converted BEq to propositional equality
   case boundedNat.boundedNat m1 x1 m2 x2 =>
     obtain ⟨h1, h2⟩ := h; subst h1; subst h2; rfl
-  -- boundedFloat: Float.beq needs the axiom to convert to propositional equality
   case boundedFloat.boundedFloat m1 x1 m2 x2 =>
-    obtain ⟨h1, h2⟩ := h
-    have := float_beq_sound _ _ h1; have := float_beq_sound _ _ h2; subst_vars; rfl
+    obtain ⟨h1, h2⟩ := h; subst h1; subst h2; rfl
   -- vector: simp already resolved Nat equality; TypeExpr needs recursive call
   case vector.vector t1 n1 t2 n2 =>
     obtain ⟨h1, h2⟩ := h
     have := typeExprBeq_sound _ _ h1; subst_vars; rfl
+
+-- Completeness: every type is typeExprBeq to itself. This was false while the
+-- bounds were Floats (a NaN bound made a type unequal to itself).
+theorem typeExprBeq_refl (a : TypeExpr) : typeExprBeq a a = true := by
+  induction a <;> simp_all [typeExprBeq]
+
+-- typeExprBeq decides propositional equality of type expressions.
+theorem typeExprBeq_iff (a b : TypeExpr) : typeExprBeq a b = true ↔ a = b :=
+  ⟨typeExprBeq_sound a b, fun h => h ▸ typeExprBeq_refl a⟩
+
+-- Lean itself audits the assumptions: any project axiom reappearing under these
+-- lemmas changes the diagnostic and fails the build. propext and Quot.sound are Lean's own
+-- (propositional extensionality, quotient soundness).
+/-- info: 'GqlDt.TypeChecker.typeExprBeq_sound' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms typeExprBeq_sound
+
+/-- info: 'GqlDt.TypeChecker.typeExprBeq_iff' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms typeExprBeq_iff
 
 -- Validation result: either an error message or a proof witness (wrapped in
 -- PLift to lift the Prop into Type so it can be used in a sum type).
