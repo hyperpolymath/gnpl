@@ -108,5 +108,5 @@ without libc, and with cross-compilation built in.
 
 * `docs/THEORY.adoc` — what GNPL is, and what gap it fills
 * `docs/LITHOGLYPH.adoc` — what GNPL gives Lithoglyph as a database
-* `docs/proof-debt.adoc` — the 16 outstanding axioms; *read before relying on any
+* `docs/proof-debt.adoc` — the 7 outstanding axioms; *read before relying on any
 verification claim*

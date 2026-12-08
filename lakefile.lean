@@ -12,10 +12,6 @@ package gqldt where
     ⟨`autoImplicit, false⟩    -- Require explicit type annotations
   ]
 
--- Mathlib4 for tactics (omega, simp, etc.) and proof automation
-require mathlib from git
-  "https://github.com/leanprover-community/mathlib4" @ "v4.15.0"
-
 -- Main library
 @[default_target]
 lean_lib GqlDt where
