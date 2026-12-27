@@ -21,4 +21,3 @@ jobs:
     uses: metadatastician/standards/.github/workflows/hypatia-scan-reusable.yml@e1c095dfbaacf36cbabcb8ea58f169171e8e37a7
     with:
       block-on-high: true
-

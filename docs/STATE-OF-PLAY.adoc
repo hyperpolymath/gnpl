@@ -5,16 +5,42 @@
 
 == Core candidate
 
-The https://github.com/hyperpolymath/gnpl/actions/runs/52072033918/job/161008872624[journal integration job]
-at `798ca266ec07d9ed6ae50a6bf167dc5ff6a787ce` passed against
-Lithoglyph `3c3aaab0b662b2faa8213d4ece3ffc8db37c9781`.
-It exercised the actual Zig block store, reader, Lean narrator, two independent
-withdrawals and historical replay. The job also checked damaged inputs.
-The full build on that revision failed its separate audit because the
-expected diagnostic for `withdraw_preserves_other` omitted `propext`. The
-audit now names the observed assumption. See link:../PROOF-PROGRESS.adoc[proof scope]
-and link:LITHOGLYPH.adoc[the profile and limits]. Check the candidate head
-separately before release.
+The https://github.com/hyperpolymath/gnpl/actions/runs/52072721501[full build]
+at `3dca7217d7d9c34d36fe765f18bf1f35999aebd8` passed all five Lean suites,
+the exact axiom audit, specification checks, Zig FFI build and
+https://github.com/hyperpolymath/gnpl/actions/runs/52072721501/job/161010998314[journal replay]
+against Lithoglyph `3c3aaab0b662b2faa8213d4ece3ffc8db37c9781`.
+That run exercised the actual block store, two withdrawal histories, historical
+replay and damaged inputs. It supersedes the incorrect proof diagnostic in
+the earlier checkpoint at `798ca266ec07`.
+
+The subsequent test adds the weather withdrawal and compares all six outcomes
+against the hypothetical transition. Check the latest run on
+https://github.com/hyperpolymath/gnpl/pull/45[PR 45] for that matrix. See
+link:../PROOF-PROGRESS.adoc[proof scope] and link:LITHOGLYPH.adoc[the profile
+and limits]. Recheck the signed candidate before release.
+
+=== Open release checks
+
+The https://github.com/hyperpolymath/gnpl/actions/runs/52072722168[restored Hypatia gate]
+reported six high findings on `3dca7217d7d9`. The PR grid covers changed paths.
+The blocking threshold also covers unchanged files. Review the latest SARIF
+before signing. No baseline or exclusions were added.
+
+* Obtain the authoritative GNPL repository identity and chora deed. Translate
+  the legacy root manifest with its routing and policy intact. Its shape differs
+  from the generated allocation table. Do not rename the file as a substitute
+  for translation. Migrate the state record against the same authority.
+* Verify the permitted mirror destinations and credentials before adding
+  the missing mirror workflow. No external replication was enabled here.
+* The private bridge now returns a sentinel-checked slice for the error
+  message. Its focused Zig test covers truncation, reuse and the empty string.
+  The separate `ffi/zig/src/main.zig` still needs an ABI review of pointer
+  conversions and alignment. The journal reader imports neither FFI.
+* The advisory scanner counted the two occurrences of the literal keyword
+  in `test/LexerTest.lean` as proof holes. They exercise the lexer token
+  `kwSorry`. Keep the test and the Lean build diagnostic check. The container
+  base image is tag-only. The pons run exited 2 and supplies no clean verdict.
 
 == Historical baseline of 7 September 2026
 

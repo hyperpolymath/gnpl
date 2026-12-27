@@ -94,6 +94,7 @@ jobs:
           set -euo pipefail
           zig build
           zig build test
+          zig test lith_insert.zig --test-filter setError
           test -f zig-out/lib/liblith_bridge.a
   spec-validation:
     name: Validate Specifications

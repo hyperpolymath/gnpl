@@ -27,8 +27,9 @@ bash test/lithoglyph.sh .lake/lithoglyph
 
 The test builds a disposable writer and the reader. Each writer invocation
 opens the database, calls the real `BlockStorage.appendJournal` once and
-closes the file. The test forks the database after three appends. Each fork
-receives a different fourth event. All appends are local to a temporary directory.
+closes the file. The test makes three copies of the database after the first
+three appends. Each copy receives a different fourth event. All appends are
+local to a temporary directory.
 
 [cols="1,2,3",options="header"]
 |===
@@ -37,8 +38,17 @@ receives a different fourth event. All appends are local to a temporary director
 |3 |Weather recorded |Warrant both assertions in telling order
 |4, first copy |Withdraw `inspection-17` |Refuse `evidence-withdrawn` without partial assertions
 |4, second copy |Withdraw `witness-22` |Preserve the assertions and their warrants
-|3, both copies |Replay the prefix |Reproduce the original account byte for byte
+|4, third copy |Withdraw `weather-3` |Refuse the account without emitting the first claim
+|3, first two copies |Replay the prefix |Reproduce the original account byte for byte
 |===
+
+The test also tries the witness projection on all three copies. Only withdrawal
+of `witness-22` invalidates that projection. For each of the six cases it checks
+the expected exit status and compares the actual result against Lean's
+`counterfactual` command on revision 3. A hypothetical result refers to the
+original source. A physical append has a new identity. The comparison checks
+that change separately from the decision and warrants. These are six executable
+examples. A general proof of replay equivalence remains open.
 
 == Use an existing dedicated store
 

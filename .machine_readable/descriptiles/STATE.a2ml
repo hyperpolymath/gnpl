@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 # SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
-# Current local checkpoint; historical checkpoints remain in Git history.
+# Current candidate checkpoint; historical checkpoints remain in Git history.
 
 [metadata]
 project = "gnpl"
@@ -16,19 +16,19 @@ maturity = "experimental"
 
 [implemented]
 narration = "src/Gnpl/: typed direct-evidence warrants and accounts, focalization, telling order, limited rival relation and hypothetical withdrawal"
-cli = "src/GnplMain.lean: narrate and counterfactual over versioned imported snapshots"
+cli = "src/GnplMain.lean: narrate and counterfactual over versioned imported snapshots, with read-only narrate over a dedicated Lithoglyph journal"
 private-substrate = "Complete-statement parsing and schema-validated in-memory insertion/retrieval fragment; historical namespace is not a public language or fixed lowering target"
 
 [journal-candidate]
-revision = "798ca266ec07d9ed6ae50a6bf167dc5ff6a787ce"
+revision = "3dca7217d7d9c34d36fe765f18bf1f35999aebd8"
 store = "3c3aaab0b662b2faa8213d4ece3ffc8db37c9781"
-integration = "Run 52072033918 job 161008872624 passed the real append, replay, fork, refusal and damage controls"
-audit = "That build failed on one incorrect expected diagnostic. Require a clean full rerun after correcting it"
+integration = "Run 52072721501 job 161010998314 passed the real append, replay, fork, refusal and damage controls"
+audit = "Full build and exact diagnostics passed. See PR 45 for the subsequent six-case test"
 scope = "Dedicated append-only journal, up to 512 events. No ordinary mutation log support"
 guide = "docs/LITHOGLYPH.adoc"
 
 [verification]
-horizon = "Local working tree on 2026-09-07, Lean 4.15.0; remote CI and deployment not established"
+horizon = "GitHub Actions run 52072721501 on 2026-12-27, Lean 4.15.0. Deployment remains open"
 build = "lake build: exit 0"
 test = "lake test: exit 0, five suites"
 suites = ["lexer_test", "parser_test", "type_safety_test", "substrate_test", "narration_test"]
@@ -36,9 +36,9 @@ private-substrate-checks = 26
 narration-checks = 35
 narration-cli = "Warranted accounts, focalization refusal, cited-withdrawal invalidation, unrelated-withdrawal preservation, input failure and byte-for-byte evidence preservation"
 proof-gate = "Successful build log passes scripts/check-lean-proofs.sh --build-log"
-narration-properties = ["withdrawn_cannot_support", "narration_preserves_projection"]
-narration-axiom-footprint = "Lean reports [propext] for narrate and both properties; default-build NarrationProofAudit checks this exact diagnostic"
-ffi = "Separate boundary; not covered by lake test and not reverified in this checkpoint"
+narration-properties = ["withdrawn_cannot_support", "narration_preserves_projection", "withdraw_revision", "withdraw_marks_id", "withdraw_preserves_other"]
+narration-axiom-footprint = "No axioms for withdraw_revision and withdraw_marks_id. Only propext for narrate and the other three theorems. NarrationProofAudit checks each diagnostic"
+ffi = "Separate Zig 0.16.0 bridge job passed in run 52072721501"
 
 [trust-boundary]
 inputs = "Imported source attribution, audience and integer scores are trusted declarations; no source authentication or external truth claim"

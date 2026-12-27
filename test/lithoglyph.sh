@@ -90,6 +90,45 @@ done
 cmp "$base" "$work/after"
 echo "PASS: cited withdrawal, unrelated control, same-revision forks and byte-exact replay"
 
+# Compare the hypothetical Lean transition against a real append for every
+# (projection, withdrawn ID) pair, with expected decisions fixed independently.
+# The hypothetical account retains the source identity. A real append changes it.
+weather=$work/weather.lgh
+cp "$work/original" "$weather"
+withdraw "$weather" weather-3 4
+compare_withdrawal() {
+    local db=$1 id=$2 view=$3 rc=$4
+    project 0 "$db" 3 "$view"
+    cp "$work/result" "$work/prior"
+    expect "$rc" "$cli" counterfactual --evidence "$work/before.json" \
+        --projection "$examples/$view.gnpl" --withdraw "$id"
+    cp "$work/result" "$work/prediction"
+    cp "$db" "$work/unread"
+    project "$rc" "$db" 4 "$view"
+    cmp "$db" "$work/unread"
+    jq -e --slurpfile prior "$work/prior" --slurpfile pred "$work/prediction" \
+        --arg id "$id" --argjson rc "$rc" '
+      $pred[0] as $p |
+      $p.before == $prior[0] and $p.withdrawnEvidence == $id and
+      .revision == 4 and .snapshot != $prior[0].snapshot and
+      (if $rc == 0 then
+        $p.status == "preserved" and .status == "warranted" and
+        .assertions == $prior[0].assertions and
+        del(.snapshot) == ($p.after | del(.snapshot))
+      else
+        $p.status == "invalidated" and .status == "refused" and
+        .code == "evidence-withdrawn" and .evidence == $id and
+        (has("assertions") | not) and del(.snapshot, .revision) == $p.after
+      end)' "$work/result" >/dev/null
+}
+compare_withdrawal "$base"    inspection-17 inspection 1
+compare_withdrawal "$other"   witness-22    inspection 0
+compare_withdrawal "$weather" weather-3     inspection 1
+compare_withdrawal "$base"    inspection-17 witness    0
+compare_withdrawal "$other"   witness-22    witness    1
+compare_withdrawal "$weather" weather-3     witness    0
+echo "PASS: all six counterfactual decisions agree with real appends, including loss of the second citation"
+
 for rev in 0 01 -1 5 1_0 nonsense; do refuse_import "$base" "$rev"; done
 for bad in 'missing' 'inspection-17'; do
     cp "$base" "$work/bad"
