@@ -37,7 +37,16 @@ fn setError(msg: []const u8) [*:0]const u8 {
     @memcpy(last_error[0..copy_len], msg[0..copy_len]);
     last_error[copy_len] = 0;
     last_error_len = copy_len;
-    return @ptrCast(&last_error);
+    return last_error[0..copy_len :0].ptr;
+}
+
+test "setError returns a terminated string after truncation and reuse" {
+    const long = [_]u8{'a'} ** 300;
+    const message = setError(&long);
+    try std.testing.expectEqual(@as(u8, 0), message[255]);
+    try std.testing.expectEqualStrings(long[0..255], std.mem.span(message));
+    try std.testing.expectEqualStrings("short", std.mem.span(setError("short")));
+    try std.testing.expectEqualStrings("", std.mem.span(setError("")));
 }
 
 // ============================================================================

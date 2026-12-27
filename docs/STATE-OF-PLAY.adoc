@@ -1,14 +1,55 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
 // SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 = GNPL: state of play
-:revdate: 2026-09-07
+:revdate: 2026-12-27
+
+== Core candidate
+
+The https://github.com/hyperpolymath/gnpl/actions/runs/52072721501[full build]
+at `3dca7217d7d9c34d36fe765f18bf1f35999aebd8` passed all five Lean suites,
+the exact axiom audit, specification checks, Zig FFI build and
+https://github.com/hyperpolymath/gnpl/actions/runs/52072721501/job/161010998314[journal replay]
+against Lithoglyph `3c3aaab0b662b2faa8213d4ece3ffc8db37c9781`.
+That run exercised the actual block store, two withdrawal histories, historical
+replay and damaged inputs. It supersedes the incorrect proof diagnostic in
+the earlier checkpoint at `798ca266ec07`.
+
+The subsequent test adds the weather withdrawal and compares all six outcomes
+against the hypothetical transition. Check the latest run on
+https://github.com/hyperpolymath/gnpl/pull/45[PR 45] for that matrix. See
+link:../PROOF-PROGRESS.adoc[proof scope] and link:LITHOGLYPH.adoc[the profile
+and limits]. Recheck the signed candidate before release.
+
+=== Open release checks
+
+The https://github.com/hyperpolymath/gnpl/actions/runs/52072722168[restored Hypatia gate]
+reported six high findings on `3dca7217d7d9`. The PR grid covers changed paths.
+The blocking threshold also covers unchanged files. Review the latest SARIF
+before signing. No baseline or exclusions were added.
+
+* Obtain the authoritative GNPL repository identity and chora deed. Translate
+  the legacy root manifest with its routing and policy intact. Its shape differs
+  from the generated allocation table. Do not rename the file as a substitute
+  for translation. Migrate the state record against the same authority.
+* Verify the permitted mirror destinations and credentials before adding
+  the missing mirror workflow. No external replication was enabled here.
+* The private bridge now returns a sentinel-checked slice for the error
+  message. Its focused Zig test covers truncation, reuse and the empty string.
+  The separate `ffi/zig/src/main.zig` still needs an ABI review of pointer
+  conversions and alignment. The journal reader imports neither FFI.
+* The advisory scanner counted the two occurrences of the literal keyword
+  in `test/LexerTest.lean` as proof holes. They exercise the lexer token
+  `kwSorry`. Keep the test and the Lean build diagnostic check. The container
+  base image is tag-only. The pons run exited 2 and supplies no clean verdict.
+
+== Historical baseline of 7 September 2026
 
 Observation horizon: the local working tree, Lean 4.15.0, `lake build` and
 `lake test` on 2026-09-07. These results do not establish remote CI, deployment,
 a live Lithoglyph integration or whole-repository proof completeness. The current
 machine-readable checkpoint is `.machine_readable/descriptiles/STATE.a2ml`.
 
-== Implemented and tested
+=== Implemented and tested
 
 * `src/Gnpl/` contains an independent direct-evidence narration kernel, projection
   parser and versioned evidence importer; `src/GnplMain.lean` provides the CLI.
@@ -29,7 +70,7 @@ and type-safety suites, 26 private-substrate checks and 35 narration checks.
 The narration suite includes real CLI invocations, success and refusal paths,
 rival accounts and both dependent and unrelated withdrawals.
 
-== Formal scope
+=== Formal scope
 
 Lean checks that withdrawn evidence cannot satisfy the direct-evidence support
 rule and that a checked narration contains exactly the requested claims in their
@@ -46,10 +87,10 @@ The saved successful build log also passes `scripts/check-lean-proofs.sh
 it does not establish an axiom-free repository. Historical totals in
 `docs/proof-debt.adoc` predate the executable parser and insert-witness fixes.
 
-== Known limits and next work
+=== Known limits and next work
 
-. Build the read-only Lithoglyph journal adapter and test withdrawal against a
-  real store revision. See link:LITHOGLYPH.adoc[the integration contract].
+. The read-only journal item is covered by the Core candidate above for
+  dedicated stores. Keep general-purpose transaction logs out of this profile.
 . Define additional warrant derivation rules before allowing inferred claims.
 . Add explicit event identity and partial-order/temporal semantics; current
   assertion order describes telling only.
@@ -66,7 +107,7 @@ by this checkpoint.
 Repository initialisation also retains unresolved governance/security tokens in
 `REQUIRES_INITIALISATION.adoc`. This implementation does not invent those values.
 
-== Reproduce
+=== Reproduce
 
 [source,console]
 ----

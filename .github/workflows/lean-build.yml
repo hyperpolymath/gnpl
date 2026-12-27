@@ -17,11 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4.1.1
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
         with:
           persist-credentials: false
       - name: Install pinned Lean toolchain
-        uses: leanprover/lean-action@v1.6.0
+        uses: leanprover/lean-action@f061402b660e0c34644504b324e830f2991d4865 # v1.6.1
         with:
           auto-config: 'false'
           build: 'false'
@@ -39,7 +39,7 @@ jobs:
           lake test 2>&1 | tee lake-test.log
       - name: Check Lean incomplete-proof diagnostics
         run: ./scripts/check-lean-proofs.sh --build-log lake-build.log
-      - uses: actions/upload-artifact@v4.6.2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: lean-validation
@@ -47,15 +47,45 @@ jobs:
             lake-build.log
             lake-test.log
           if-no-files-found: error
+  journal:
+    name: Lithoglyph journal replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@f061402b660e0c34644504b324e830f2991d4865 # v1.6.1
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'false'
+      - name: Build the public GNPL executable
+        run: lake build gnpl
+      - name: Check out the pinned Lithoglyph block store
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          repository: hyperpolymath/lithoglyph
+          ref: 3c3aaab0b662b2faa8213d4ece3ffc8db37c9781
+          path: .lake/lithoglyph
+          persist-credentials: false
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: '0.15.2'
+      - name: Replay actual Lithoglyph appends through the Lean CLI
+        run: bash test/lithoglyph.sh .lake/lithoglyph
   zig-ffi:
     name: Build Zig FFI Bridge
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4.1.1
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
         with:
           persist-credentials: false
-      - uses: mlugg/setup-zig@v2.2.1
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
         with:
           version: '0.16.0'
       - name: Build and test bridge
@@ -64,13 +94,14 @@ jobs:
           set -euo pipefail
           zig build
           zig build test
+          zig test lith_insert.zig --test-filter setError
           test -f zig-out/lib/liblith_bridge.a
   spec-validation:
     name: Validate Specifications
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4.1.1
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
         with:
           persist-credentials: false
       - name: Check implemented contract and private specification inventory

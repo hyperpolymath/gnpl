@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
 // SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 = GNPL engineering roadmap
-:revdate: 2026-09-07
+:revdate: 2026-12-27
 
 == Implemented foundation
 
@@ -11,16 +11,31 @@
   telling order, a limited rival relation and hypothetical withdrawal.
 * A `.gnpl` projection surface, versioned evidence import and executable CLI.
 * Five passing Lean suites, including acceptance and rejection controls.
-* Two checked narration properties and a default-build transitive axiom audit.
+* A default-build transitive axiom audit for narration and withdrawal.
 
-== Next: connect the evidence source
+== Core candidate for 0.4.0
 
-Implement a read-only Lithoglyph adapter for the snapshot contract. Demonstrate
-an account over real stored evidence, invalidate it after a cited withdrawal,
-and preserve it after an unrelated withdrawal. Preserve revision identity and
-historical accounts. See link:docs/LITHOGLYPH.adoc[the integration contract].
+The link:docs/LITHOGLYPH.adoc[dedicated journal profile] connects the pinned
+Lithoglyph block store to the existing Lean interpreter. Keep the same
+`.gnpl` syntax and `gnpl-evidence-v1` contract. The new flag is opt-in.
+Ordinary bridge transaction logs lack enough information for historical
+narration and stay out of scope.
 
-== Extend the semantics deliberately
+Before tagging, reproduce both revision-4 outcomes and byte-identical revision-3
+replay on a clean signed candidate. Require passing Lean, proof, separate Zig,
+journal integration, security and governance checks. Record both source commits,
+toolchain pins and checksums. Verify the signed tag and rebuild before publishing.
+No existing tag was returned on 2026-12-27. The comparison baseline is commit
+`97c7ca88185e21345f5578de210141eb51abe471`, not a released 0.3.0.
+
+== Extended
+
+Start with one named derivation rule. Require an accepted derivation, rejection
+of a missing or withdrawn premise and preservation of every Core fixture.
+Keep event order independent of telling order. Stop if the extension changes a
+Core admission decision without an explicit new policy.
+
+=== Further work
 
 * Checked derivation chains with named inference rules and compositional warrant.
 * Event identity and partial-order/temporal semantics, separate from telling order.
@@ -32,8 +47,10 @@ Each extension needs an acceptance case, a meaningful refusal case and a precise
 proof obligation. Keep useful selection and storage operations as private
 machinery; no additional public language or fixed lowering target is assumed.
 
-== Complete the application path
+== Augmented and application work
 
-Add durable account storage and Glyphbase rendering only with an end-to-end
+Isolate assisted reconstructions from evidence. Require a method, input revision
+and uncertainty record, and a test that a reconstruction cannot be cited as
+a direct warrant. Add durable account storage and Glyphbase rendering only with an end-to-end
 warrant/withdrawal test. Report configured CI separately from remote results,
 and local proofs separately from source authenticity or deployed guarantees.

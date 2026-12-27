@@ -1,97 +1,133 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
 // SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
-= GNPL for Lithoglyph: the integration contract
-:revdate: 2026-09-07
+= Replay a Lithoglyph evidence journal
+:revdate: 2026-12-27
 
-GNPL expresses warranted accounts over evidence. Lithoglyph is the intended
-source of durable evidence and provenance; Glyphbase is the intended application
-surface. Their owning repositories are `hyperpolymath/lithoglyph` and
-`hyperpolymath/glyphbase`. The umbrella repository coordinates this relationship.
+The inspection account says the bridge was closed and the site was wet.
+It cites an inspection and a weather report. An eyewitness says the bridge
+was open. Withdrawing the eyewitness leaves the inspection account intact.
+Withdrawing the inspection removes its warrant. Neither outcome establishes
+whether the bridge was actually open.
 
-== What runs today
+== Reproduce the experiment
 
-The direct-evidence kernel, `.gnpl` projection parser and `gnpl` executable run
-against an imported `gnpl-evidence-v1` snapshot. They construct ordered accounts,
-apply focalization and a declared threshold, retain rival accounts, and
-re-evaluate a projection after a hypothetical source withdrawal.
+From a GNPL checkout on a little-endian Linux host, use Lean 4.15.0, Bash,
+Git, jq and Zig 0.15.2 for the pinned Lithoglyph core. The separate experimental
+GNPL FFI bridge still builds with Zig 0.16.0. Set `LITH_ZIG` to an absolute
+path to the 0.15.2 executable when both toolchains are installed.
 
-See link:narration-slice.adoc[the runnable slice] for commands, examples, tests
-and the exact warrant rule. The example JSON is a fixture. It is not a journal
-export produced by a live Lithoglyph adapter.
-
+[source,sh]
 ----
-Lithoglyph evidence/journal
-    | read-only snapshot adapter: next integration
-    v
-GNPL evidence snapshot + declared projection
-    | implemented direct-evidence narration kernel
-    v
-Account with warrant trail, or explicit refusal
-    | durable account storage and rendering: later integration
-    v
-Glyphbase
+lake build
+lake test
+git clone https://github.com/hyperpolymath/lithoglyph.git .lake/lithoglyph
+git -C .lake/lithoglyph checkout --detach 3c3aaab0b662b2faa8213d4ece3ffc8db37c9781
+bash test/lithoglyph.sh .lake/lithoglyph
 ----
 
-Selection and storage validation remain private machinery. GNPL has no fixed
-public intermediate language or promised compilation route through the existing
-storage modules.
+The test builds a disposable writer and the reader. Each writer invocation
+opens the database, calls the real `BlockStorage.appendJournal` once and
+closes the file. The test makes three copies of the database after the first
+three appends. Each copy receives a different fourth event. All appends are
+local to a temporary directory.
 
-== What the adapter must establish
-
-[cols="1,3",options=header]
+[cols="1,2,3",options="header"]
 |===
-| Snapshot field | Required mapping and check
-| Snapshot identity and revision
-| Read a consistent evidence state and identify it reproducibly. A historical
-  account refers to that state; later withdrawal requires a new evaluation.
-| Evidence identifier and structured claim
-| Preserve distinct source assertions, including disagreements. Each identifier
-  is unique within the imported snapshot. Subject/slot/value matching in the
-  first fragment assumes a single-valued slot within each account.
-| Source and rationale
-| Preserve attribution and a readable rationale. Journal membership, a nonempty
-  reason or an ABI proof blob alone does not establish semantic warrant.
-| Audience
-| Derive visibility from an explicit policy. The current local importer trusts
-  supplied audience lists; it provides no actor authentication or access service.
-| Declared confidence
-| Provide an integer in 0–100 with its interpretation documented. The kernel
-  compares it to a threshold; it does not average PROMPT dimensions or derive a
-  probability, entrenchment ordering or winner.
-| Withdrawal
-| Map retractions to evidence status without rewriting historical snapshots.
-  Test a cited withdrawal, an unrelated withdrawal and revision consistency.
+|Revision |Operation |Inspection projection
+|2 |Inspection and witness recorded |Refuse missing `weather-3`
+|3 |Weather recorded |Warrant both assertions in telling order
+|4, first copy |Withdraw `inspection-17` |Refuse `evidence-withdrawn` without partial assertions
+|4, second copy |Withdraw `witness-22` |Preserve the assertions and their warrants
+|4, third copy |Withdraw `weather-3` |Refuse the account without emitting the first claim
+|3, first two copies |Replay the prefix |Reproduce the original account byte for byte
 |===
 
-The existing ABI/FFI structures are potential integration components. Their
-presence does not establish that these mappings, durable writes or read paths
-are wired. In particular, the proof registry's refusal of unimplemented
-verifiers must remain visible to any adapter that asks for certificate checking.
+The test also tries the witness projection on all three copies. Only withdrawal
+of `witness-22` invalidates that projection. For each of the six cases it checks
+the expected exit status and compares the actual result against Lean's
+`counterfactual` command on revision 3. A hypothetical result refers to the
+original source. A physical append has a new identity. The comparison checks
+that change separately from the decision and warrants. These are six executable
+examples. A general proof of replay equivalence remains open.
 
-== Why this serves Lithoglyph
+== Use an existing dedicated store
 
-* A forensic account can show the source, rationale, stance and declared score
-  alongside each assertion, making its dependency on recorded evidence inspectable.
-* Conflicting source assertions can support separate rival accounts. The first
-  fragment detects rival values for a subject/slot and does not adjudicate truth.
-* A hypothetical withdrawal can identify when this particular account loses its
-  warrant. An invalidated account is not a finding that its claims are false.
-* Glyphbase can eventually render an ordered account and its warrant trail,
-  including revision and withdrawal results, once the durable path is implemented.
+[source,sh]
+----
+bash scripts/build-snapshot.sh .lake/lithoglyph
+.lake/build/bin/gnpl narrate --lithoglyph case.lgh --revision 3 --projection examples/narration/inspection.gnpl
+.lake/build/bin/gnpl narrate --lithoglyph case.lgh --revision latest --projection examples/narration/inspection.gnpl
+----
 
-The current slice does not implement causal reconstruction, event-time queries,
-general argumentation, automatic account search, derivation chains or confidence
-composition. Those require further semantics; they are not implied by the
-source's rationale text or by passing storage tests.
+`gnpl` runs the sibling `gnpl-snapshot` executable. The helper opens an
+existing file read-only. It never calls `BlockStorage.open`, which could create
+a missing database. It emits one complete `gnpl-evidence-v1` value to the
+parent process on success. The Lean CLI applies the same projection parser,
+admission rules and warrant construction as `--evidence`. No caller-provided
+certificate or score substitutes for that check.
 
-== Next acceptance boundary
+Exit 0 returns a warranted account. Exit 1 returns a semantic refusal with
+the snapshot and revision. Exit 2 indicates a usage, store, helper or input
+failure. A missing helper or invalid store never triggers a fixture fallback.
+The existing `counterfactual --evidence` command remains hypothetical. Only
+the test producer appends to a store in this example.
 
-Create evidence through a real Lithoglyph interface, import a consistent snapshot,
-and narrate an account using that imported evidence. Then withdraw one cited
-item through the same store and show that a fresh projection refuses it while
-the historical account remains tied to its earlier snapshot. A parallel control
-must withdraw an uncited item and preserve the account.
+== Event profile
 
-Only after that path passes should Glyphbase claim a durable account workflow.
-The local counterfactual command already exercises the corresponding kernel
-behaviour without changing the input file.
+Use a dedicated journal. Append one UTF-8 JSON object per segment. Each
+object has exactly four keys. The first three are `format`, `stream` and
+`revision`. The fourth is either `assert` or `withdraw`.
+
+[source,json]
+----
+{"format":"gnpl-lith-v1","stream":"bridge-case","revision":1,"assert":{"id":"inspection-17","source":"inspector","claim":{"subject":"bridge","slot":"status","value":"closed"},"rationale":"The inspection recorded a closure barrier.","confidence":90,"audience":["analyst","inspector"],"withdrawn":false}}
+----
+
+[source,json]
+----
+{"format":"gnpl-lith-v1","stream":"bridge-case","revision":2,"withdraw":"inspection-17"}
+----
+
+These two records illustrate a separate minimal stream. The experiment above
+uses the three assertions in link:../examples/narration/evidence.json[the fixture].
+Each ID is introduced once and starts active. Withdrawal names an active ID
+and is permanent for that history. Reassertion requires a new ID. Revisions
+start at one and increase by one. Stream names must agree. Scores are integer
+threshold inputs in 0–100. An empty audience grants access to nobody.
+Missing, unknown or duplicate fields, unsupported operations and mixed
+streams fail the import. Rival assertions with distinct IDs remain available.
+
+== Revision and trust boundary
+
+* The pinned https://github.com/hyperpolymath/lithoglyph/blob/3c3aaab0b662b2faa8213d4ece3ffc8db37c9781/core-zig/src/blocks.zig[block codec]
+  checks format and CRC32C. The reader additionally checks the committed extent,
+  type, ID, flags, sequence and previous-block link. It compares the superblock
+  and extent before and after reading. Use a quiescent file or a stable file
+  copy. Concurrent in-place modification and hostile writers are outside this model.
+* This profile occupies blocks 1 through N in order, with no other allocations.
+  The store's head is N + 1. Segment 1 has sequence 1 and subsequent segments
+  have sequence ID + 1. The requested positive decimal revision selects a
+  prefix of at most 512 events in a store limited to 512 segments. Historical
+  reads check the selected events and physical extent only. They do not certify
+  the contents of later segments.
+* The snapshot is `lith:<stream>:<digest>`. SHA-256 covers the bytes of
+  `gnpl-lith-v1`, one zero byte, then each selected payload preceded by its
+  four-byte little-endian length. Whitespace in a stored event matters. The
+  same prefix in another copy has the same identity. A different withdrawal
+  at the same revision changes it. The digest identifies bytes and supplies
+  no source authentication or signature.
+* The helper can read the entire evidence prefix, including restricted records.
+  Run it only with local access to the underlying evidence. The actor in a
+  projection is a declaration. Focalization is a narration rule, not user
+  authentication. A warrant establishes admission under declared policy.
+* Ordinary bridge transactions journal operation summaries. They do not
+  supply historical claims, audiences or rationales. The reader refuses such
+  logs. It also excludes compressed, encrypted or mixed-use stores, the HTTP
+  journal endpoint, and Forth journal files. No new ABI or FFI is introduced.
+
+== Next boundary
+
+Retain the immutable account, its projection and source identity together.
+Require a fresh evaluation before displaying current warrant in Glyphbase.
+An old account remains a historical result. Keep general inference, time
+ordering, confidence composition and assisted reconstruction outside Core.

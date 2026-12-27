@@ -25,7 +25,8 @@
      IMPLEMENTED: a direct-evidence narration fragment in src/Gnpl/, with a
      projection parser, versioned evidence import, CLI, focalization, checked
      warrants, ordered accounts, a limited rival relation and hypothetical
-     withdrawal. The snapshot importer is not a live Lithoglyph adapter.
+     withdrawal. A separate reader imports dedicated Lithoglyph evidence
+     journals at a selected revision. See docs/LITHOGLYPH.adoc.
 
      Private selection, type validation and storage code remains under its
      historical source namespace. It is not a second public language or a
@@ -35,9 +36,9 @@
   (caveat-for-agents
     "A green incomplete-proof gate does not establish an axiom-free repository.
      The new narration kernel depends only on Lean/Std. Its default-build audit
-     requires Lean to report only propext for narrate and the two scoped theorems.
-     Private substrate modules retain separate assumptions, including floating-
-     point equality. Historical proof-debt totals are not a current inventory.
+     checks narrate and five theorems individually. No dependency above propext
+     is permitted in this set. The private substrate retains separate assumptions.
+     See docs/proof-debt.adoc for the removal of the floating-point axiom.
      Imported attribution, audience and scores are trusted inputs; checked
      support is not proof of external truth or authenticated source provenance.")
 
@@ -68,13 +69,14 @@
   (evidence
     (build "lake build")
     (test "lake test")                ;; 5 suites; 35 narration and 26 private-substrate checks
+    (journal "bash test/lithoglyph.sh .lake/lithoglyph")
     (bridge "cd bridge && zig build && zig build test")
     (proof-gate "lake build 2>&1 | tee lake-build.log && ./scripts/check-lean-proofs.sh --build-log lake-build.log"))
 
   (tech-stack
     (primary "Lean 4")
     (lean-version "v4.15.0")
-    (mathlib-version "v4.15.0")
+    (journal-reader-zig "0.15.2")
     (ffi "Zig")
     (config "Nickel")
     (container-runtime "Podman"))
