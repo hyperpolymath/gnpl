@@ -142,6 +142,42 @@ def withdraw (f : Fabula) (id : String) : Except Refusal Fabula :=
       evidence := f.evidence.map (fun e => if e.id == id then { e with withdrawn := true } else e) }
   else .error ⟨.missingEvidence, id⟩
 
+/-- Successful withdrawal advances the logical revision exactly once. -/
+theorem withdraw_revision {f g : Fabula} {id : String} (h : withdraw f id = .ok g) :
+    g.revision = f.revision + 1 := by
+  unfold withdraw at h
+  split at h
+  · cases h
+    rfl
+  · contradiction
+
+/-- After the transition, *every* occurrence of this identifier is inactive.
+    Unlike the single-item rule below, this connects lookup to the operation. -/
+theorem withdraw_marks_id {f g : Fabula} {id : String} (h : withdraw f id = .ok g)
+    {e : Evidence} (mem : e ∈ g.evidence) (same : e.id = id) : e.withdrawn = true := by
+  unfold withdraw at h
+  split at h
+  · cases h
+    obtain ⟨old, _, rfl⟩ := List.mem_map.mp mem
+    by_cases he : old.id = id
+    · simp [he]
+    · simp [he] at same
+  · contradiction
+
+/-- An uncited withdrawal preserves the exact evidence and its admission
+    premises. This is about an individual warrant and does not assume that
+    the whole account is independent. -/
+theorem withdraw_preserves_other {f g : Fabula} {id : String} {s : Focalization}
+    {r : AssertionRequest} {e : Evidence} (h : withdraw f id = .ok g)
+    (other : r.evidenceId ≠ id) (hs : Supports f s r e) : Supports g s r e := by
+  unfold withdraw at h
+  split at h
+  · cases h
+    refine ⟨List.mem_map.mpr ⟨e, hs.1, ?_⟩, hs.2⟩
+    have different : e.id ≠ id := fun eq => other (hs.2.1.symm.trans eq)
+    simp [different]
+  · contradiction
+
 /-- A withdrawn item cannot satisfy the direct-evidence warrant rule. -/
 theorem withdrawn_cannot_support (f : Fabula) (s : Focalization)
     (r : AssertionRequest) (e : Evidence) (h : e.withdrawn = true) :

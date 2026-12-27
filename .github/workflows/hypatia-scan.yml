@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   hypatia:
-    uses: hyperpolymath/standards/.github/workflows/hypatia-scan-reusable.yml@fcb566cfb8a86cea2d3666bf65a4f177a49b1313
+    uses: metadatastician/standards/.github/workflows/hypatia-scan-reusable.yml@e1c095dfbaacf36cbabcb8ea58f169171e8e37a7
     with:
       block-on-high: true
-    secrets: inherit
+

@@ -47,6 +47,18 @@ jobs:
             lake-build.log
             lake-test.log
           if-no-files-found: error
+      - name: Check out the pinned Lithoglyph block store
+        uses: actions/checkout@v4.1.1
+        with:
+          repository: hyperpolymath/lithoglyph
+          ref: 3c3aaab0b662b2faa8213d4ece3ffc8db37c9781
+          path: .lake/lithoglyph
+          persist-credentials: false
+      - uses: mlugg/setup-zig@v2.2.1
+        with:
+          version: '0.15.2'
+      - name: Replay actual Lithoglyph appends through the Lean CLI
+        run: bash test/lithoglyph.sh .lake/lithoglyph
   zig-ffi:
     name: Build Zig FFI Bridge
     runs-on: ubuntu-latest
