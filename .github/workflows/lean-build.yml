@@ -47,6 +47,24 @@ jobs:
             lake-build.log
             lake-test.log
           if-no-files-found: error
+  journal:
+    name: Lithoglyph journal replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4.1.1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1.6.0
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'false'
+      - name: Build the public GNPL executable
+        run: lake build gnpl
       - name: Check out the pinned Lithoglyph block store
         uses: actions/checkout@v4.1.1
         with:

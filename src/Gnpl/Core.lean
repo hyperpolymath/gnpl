@@ -134,12 +134,15 @@ def narrate (f : Fabula) (p : Projection) : Except Refusal (Account f p) :=
     else .error ⟨.invalidProjection, ""⟩
   else .error ⟨.invalidSnapshot, ""⟩
 
+private def markWithdrawn (id : String) (e : Evidence) : Evidence :=
+  if e.id = id then { e with withdrawn := true } else e
+
 /-- Counterfactual view only: does not mutate or persist the original snapshot. -/
 def withdraw (f : Fabula) (id : String) : Except Refusal Fabula :=
   if f.evidence.any (fun e => e.id == id) then
     .ok { f with
       revision := f.revision + 1
-      evidence := f.evidence.map (fun e => if e.id == id then { e with withdrawn := true } else e) }
+      evidence := f.evidence.map (markWithdrawn id) }
   else .error ⟨.missingEvidence, id⟩
 
 /-- Successful withdrawal advances the logical revision exactly once. -/
@@ -151,6 +154,35 @@ theorem withdraw_revision {f g : Fabula} {id : String} (h : withdraw f id = .ok 
     rfl
   · contradiction
 
+-- Direct membership induction avoids the additional Quot.sound dependency
+-- of the generic List.mem_map equivalence on the pinned Lean toolchain.
+private theorem marked_member {id : String} {e : Evidence} (xs : List Evidence)
+    (mem : e ∈ xs.map (markWithdrawn id)) (same : e.id = id) : e.withdrawn = true := by
+  induction xs with
+  | nil => cases mem
+  | cons a xs ih =>
+    cases mem with
+    | head =>
+      by_cases h : a.id = id
+      · unfold markWithdrawn
+        rw [if_pos h]
+      · unfold markWithdrawn at same
+        rw [if_neg h] at same
+        exact False.elim (h same)
+    | tail _ h => exact ih h
+
+private theorem unchanged_member {id : String} {e : Evidence} {xs : List Evidence}
+    (mem : e ∈ xs) (other : e.id ≠ id) : e ∈ xs.map (markWithdrawn id) := by
+  induction mem with
+  | head xs =>
+    change e ∈ markWithdrawn id e :: xs.map (markWithdrawn id)
+    have eq : markWithdrawn id e = e := by
+      unfold markWithdrawn
+      exact if_neg other
+    rw [eq]
+    exact .head _
+  | tail _ _ ih => exact .tail _ ih
+
 /-- After the transition, *every* occurrence of this identifier is inactive.
     Unlike the single-item rule below, this connects lookup to the operation. -/
 theorem withdraw_marks_id {f g : Fabula} {id : String} (h : withdraw f id = .ok g)
@@ -158,10 +190,7 @@ theorem withdraw_marks_id {f g : Fabula} {id : String} (h : withdraw f id = .ok 
   unfold withdraw at h
   split at h
   · cases h
-    obtain ⟨old, _, rfl⟩ := List.mem_map.mp mem
-    by_cases he : old.id = id
-    · simp [he]
-    · simp [he] at same
+    exact marked_member f.evidence mem same
   · contradiction
 
 /-- An uncited withdrawal preserves the exact evidence and its admission
@@ -173,9 +202,8 @@ theorem withdraw_preserves_other {f g : Fabula} {id : String} {s : Focalization}
   unfold withdraw at h
   split at h
   · cases h
-    refine ⟨List.mem_map.mpr ⟨e, hs.1, ?_⟩, hs.2⟩
     have different : e.id ≠ id := fun eq => other (hs.2.1.symm.trans eq)
-    simp [different]
+    exact ⟨unchanged_member hs.1 different, hs.2⟩
   · contradiction
 
 /-- A withdrawn item cannot satisfy the direct-evidence warrant rule. -/

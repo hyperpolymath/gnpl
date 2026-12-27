@@ -17,14 +17,14 @@ import Lean
 #guard_msgs in
 #print axioms Gnpl.narration_preserves_projection
 
-/-- info: 'Gnpl.withdraw_revision' depends on axioms: [propext] -/
+/-- info: 'Gnpl.withdraw_revision' does not depend on any axioms -/
 #guard_msgs in
 #print axioms Gnpl.withdraw_revision
 
-/-- info: 'Gnpl.withdraw_marks_id' depends on axioms: [propext] -/
+/-- info: 'Gnpl.withdraw_marks_id' does not depend on any axioms -/
 #guard_msgs in
 #print axioms Gnpl.withdraw_marks_id
 
-/-- info: 'Gnpl.withdraw_preserves_other' depends on axioms: [propext] -/
+/-- info: 'Gnpl.withdraw_preserves_other' does not depend on any axioms -/
 #guard_msgs in
 #print axioms Gnpl.withdraw_preserves_other
