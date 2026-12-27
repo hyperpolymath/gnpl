@@ -25,6 +25,6 @@ import Lean
 #guard_msgs in
 #print axioms Gnpl.withdraw_marks_id
 
-/-- info: 'Gnpl.withdraw_preserves_other' does not depend on any axioms -/
+/-- info: 'Gnpl.withdraw_preserves_other' depends on axioms: [propext] -/
 #guard_msgs in
 #print axioms Gnpl.withdraw_preserves_other

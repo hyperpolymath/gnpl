@@ -28,8 +28,9 @@ evidence, constructs an ordered account under a declared focalization, and
 re-evaluates that account after a hypothetical source withdrawal.
 
 Start with link:docs/narration-slice.adoc[the runnable narration slice]. It uses
-an imported evidence snapshot; the live Lithoglyph journal adapter, general
-derivation chains and Glyphbase rendering remain integration work.
+an imported evidence snapshot. The link:docs/LITHOGLYPH.adoc[Lithoglyph replay
+guide] adds a read-only, revision-aware path for a dedicated evidence journal.
+General derivation chains and Glyphbase rendering remain integration work.
 
 See link:docs/executable-boundary.adoc[the executable boundary] for the actual
 source-to-IR path, rejection behaviour and remaining proof assumptions.
@@ -67,8 +68,9 @@ source-to-IR path, rejection behaviour and remaining proof assumptions.
   rival relation preserves conflicting accounts without choosing a winner.
 * Lean proves that withdrawn evidence cannot support an assertion and that
   checked narration preserves the requested claims and their telling order.
-  A default-build audit checks that these proofs and `narrate` depend only on
-  Lean's `propext` axiom, with no project-specific axiom dependency.
+  The withdrawal lemmas cover revision advance, marking all matching items
+  and preserving support for other citations. The default build audits
+  transitive assumptions independently for each declaration.
 * The substrate parses one complete statement, validates inserts against a supplied
   schema and supports in-memory insertion/retrieval. It rejects unverified proof mode,
   unchecked mutations, incomplete wire interchange and persistent-execution requests.
@@ -81,7 +83,7 @@ source-to-IR path, rejection behaviour and remaining proof assumptions.
 
 [source,console]
 ----
-# Lean core (first build fetches mathlib — expect a long run)
+# Lean core (no Mathlib dependency)
 $ lake build
 
 $ lake test
@@ -93,7 +95,11 @@ $ .lake/build/bin/gnpl narrate --evidence examples/narration/evidence.json --pro
 $ cd bridge && zig build && zig build test
 ----
 
-Toolchains: Lean is pinned by `lean-toolchain` (`v4.15.0`, read automatically by elan);
+For real-store replay, run `bash test/lithoglyph.sh PATH_TO_LITHOGLYPH` after
+`lake build`. The link:docs/LITHOGLYPH.adoc[guide] gives the exact checkout,
+the Zig 0.15.2 setting for this separate reader and the data format.
+
+Lean is pinned by `lean-toolchain` (`v4.15.0`, read automatically by elan);
 Zig and Idris2 are pinned in `mise.toml`. Per the estate ABI/FFI standard, ABI definitions
 are Idris2 (`src/GQLdt/ABI/*.idr`) and the FFI implementation is Zig (`bridge/`).
 
@@ -116,9 +122,9 @@ commented-out `sorry`, none of which are incomplete proofs.
 ====
 A green proof gate means no incomplete proof was reported by that gate. It does
 not establish an axiom-free trusted base. Parser implementations and insert
-validation no longer rely on their former executable/typing axioms, but the
-existing floating-point equality assumption and other module assumptions remain
-in the private substrate. The independent narration kernel has the narrower
+validation no longer rely on their former executable/typing axioms. The
+private substrate replaced its floating-point equality axiom with exact
+decimal bounds. Other private assumptions remain in link:docs/proof-debt.adoc[the inventory]. The independent narration kernel has the narrower
 audited footprint described above.
 See link:docs/executable-boundary.adoc[the current boundary] before interpreting
 older proof-debt totals or completion percentages.

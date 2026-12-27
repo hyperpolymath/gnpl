@@ -18,8 +18,10 @@ Evidence snapshot + .gnpl projection
    Checked account or explicit refusal
 ----
 
-The live Lithoglyph adapter and Glyphbase account workflow remain integration
-work. link:docs/LITHOGLYPH.adoc[The contract] describes what must cross that boundary.
+The optional link:docs/LITHOGLYPH.adoc[Lithoglyph reader] translates a
+dedicated journal prefix into the same snapshot contract in a separate process.
+The reader and writer share the upstream codec. Only the test writer can append.
+Glyphbase and general transaction histories remain outside this path.
 
 === Layout
 
@@ -29,6 +31,8 @@ work. link:docs/LITHOGLYPH.adoc[The contract] describes what must cross that bou
 |`src/Gnpl/Core.lean` |Lean/Std kernel: evidence, focalization, witnesses, ordered accounts, rivalry and withdrawal
 |`src/Gnpl/Surface.lean` |Complete projection parser with JSON-escaped strings
 |`src/Gnpl/Json.lean` |Versioned evidence import and readable account/refusal output
+|`adapter/snapshot.zig` |Read-only Lithoglyph journal replay and snapshot identity
+|`test/lithoglyph.sh` |Real-store fixture creation, replay, refusal and damage tests
 |`src/GnplMain.lean` |`gnpl narrate` and `gnpl counterfactual` CLI
 |`src/GqlDt/` |Private legacy namespace: selection, validation, IR, provenance and experimental storage
 |`src/GQLdt/ABI/` |Idris2 ABI definitions
@@ -54,7 +58,7 @@ separate boundary and is not established by the narration suite.
 The account type carries witnesses for every requested assertion. Lean checks
 withdrawal exclusion and exact preservation of requested claims and telling
 order. The audit requires Lean's transitive axiom report to remain `++[++propext++]++`
-for `narrate` and both theorems. An intentionally incorrect audit expectation
+for `narrate` and both original theorems. The transition lemmas have separate audit entries. An intentionally incorrect audit expectation
 was rejected in an isolated failure control.
 
 The private substrate retains separate proof assumptions. The incomplete-proof

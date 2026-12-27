@@ -4,39 +4,46 @@
 version: 'v0.0.3'
 workflows:
     '.github/workflows/casket-pages.yml':
-        - 'actions/cache@v4.3.0'
-        - 'actions/checkout@v4.1.1'
-        - 'actions/configure-pages@v5.0.0'
-        - 'actions/deploy-pages@v4.0.5'
-        - 'actions/upload-pages-artifact@v3.0.1'
-        - 'haskell-actions/setup@v2.7.5'
+        - 'actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830'
+        - 'actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11'
+        - 'actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b'
+        - 'actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e'
+        - 'actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa'
+        - 'haskell-actions/setup@ec49483bfc012387b227434aba94f59a6ecd0900'
     '.github/workflows/codeql.yml':
-        - 'actions/checkout@v6.0.1'
-        - 'github/codeql-action@v4.31.10'
-    '.github/workflows/governance.yml': []
-    '.github/workflows/hypatia-scan.yml': []
+        - 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8'
+        - 'github/codeql-action@cdefb33c0f6224e58673d9004f47f7cb3e328b89'
+    '.github/workflows/governance.yml':
+        - 'metadatastician/standards@e1c095dfbaacf36cbabcb8ea58f169171e8e37a7'
+    '.github/workflows/hypatia-scan.yml':
+        - 'metadatastician/standards@e1c095dfbaacf36cbabcb8ea58f169171e8e37a7'
     '.github/workflows/label-triage.yml': []
     '.github/workflows/labels.yml': []
     '.github/workflows/lean-build.yml':
-        - 'actions/checkout@v4.1.1'
-        - 'actions/upload-artifact@v4.6.2'
-        - 'leanprover/lean-action@v1.6.0'
-        - 'mlugg/setup-zig@v2.2.1'
+        - 'actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11'
+        - 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'
+        - 'leanprover/lean-action@50fcf42d2e460296f1a34b402e990d1b24f8b596'
+        - 'mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29'
     '.github/workflows/push-email-notify.yml':
-        - 'hyperpolymath/smtp-notify-action@v0.2.0'
+        - 'hyperpolymath/smtp-notify-action@ede1191ef6ff3ac02c4f4d9efdf837ee517e11d7'
     '.github/workflows/scorecard.yml':
-        - 'actions/checkout@v6.0.1'
-        - 'actions/upload-artifact@v4.3.0'
-        - 'ossf/scorecard-action@v2.4.3'
+        - 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8'
+        - 'actions/upload-artifact@26f96dfa697d77e81fd5907df203aa23a56210a8'
+        - 'ossf/scorecard-action@4eaacf0543bb3f2c246792bd56e8cdeffafb205a'
     '.github/workflows/secret-scanner.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
 dependencies:
-    'actions/cache@v4.3.0':
+    'actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830':
         ref: 'v4.3.0'
         commit: 'sha1-0057852bfaa89a56745cba8c7296529d2fc39830'
         owner_id: 44036562
         repo_id: 215566462
-    'actions/cache@v5':
+    'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9':
+        ref: 'v6.1.0'
+        commit: 'sha1-55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        owner_id: 44036562
+        repo_id: 215566462
+    'actions/cache@caa296126883cff596d87d8935842f9db880ef25':
         ref: 'v5'
         commit: 'sha1-caa296126883cff596d87d8935842f9db880ef25'
         owner_id: 44036562
@@ -46,77 +53,122 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'actions/checkout@v4.1.1':
-        ref: 'v4.1.1'
-        commit: 'sha1-b4ffde65f46336ab88eb53be808477a3936bae11'
-        owner_id: 44036562
-        repo_id: 197814629
-    'actions/checkout@v6.0.1':
+    'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8':
         ref: 'v6.0.1'
         commit: 'sha1-8e8c483db84b4bee98b60c0593521ed34d9990e8'
         owner_id: 44036562
         repo_id: 197814629
-    'actions/configure-pages@v5.0.0':
+    'actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11':
+        ref: 'v4.1.1'
+        commit: 'sha1-b4ffde65f46336ab88eb53be808477a3936bae11'
+        owner_id: 44036562
+        repo_id: 197814629
+    'actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b':
         ref: 'v5.0.0'
         commit: 'sha1-983d7736d9b0ae728b81ab479565c72886d7745b'
         owner_id: 44036562
         repo_id: 513659658
-    'actions/deploy-pages@v4.0.5':
+    'actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e':
         ref: 'v4.0.5'
         commit: 'sha1-d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e'
         owner_id: 44036562
         repo_id: 438112499
-    'actions/upload-artifact@v4':
-        ref: 'v4'
-        commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
+    'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333':
+        ref: 'v8.0.2'
+        commit: 'sha1-9000827ccba6bdab643e8b6fd33ac0654aef8333'
         owner_id: 44036562
-        repo_id: 192625955
-    'actions/upload-artifact@v4.3.0':
+        repo_id: 192626254
+    'actions/upload-artifact@26f96dfa697d77e81fd5907df203aa23a56210a8':
         ref: 'v4.3.0'
         commit: 'sha1-26f96dfa697d77e81fd5907df203aa23a56210a8'
         owner_id: 44036562
         repo_id: 192625955
-    'actions/upload-artifact@v4.6.2':
+    'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9':
+        ref: 'v7.0.2'
+        commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+        owner_id: 44036562
+        repo_id: 192625955
+    'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02':
         ref: 'v4.6.2'
         commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
         owner_id: 44036562
         repo_id: 192625955
-    'actions/upload-pages-artifact@v3.0.1':
+    'actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa':
         ref: 'v3.0.1'
         commit: 'sha1-56afc609e74202658d3ffba0e8f6dda462b719fa'
         owner_id: 44036562
         repo_id: 496012378
         uses:
-            - 'actions/upload-artifact@v4'
-    'github/codeql-action@v4.31.10':
+            - 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'
+    'denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed':
+        ref: 'v2.0.5'
+        commit: 'sha1-22d081ff2d3a40755e97629de92e3bcbfa7cf2ed'
+        owner_id: 42048915
+        repo_id: 356423100
+    'erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124':
+        ref: 'v1.24.1'
+        commit: 'sha1-54075bcc5e249e4758d363f27d099f55d843f124'
+        owner_id: 47606891
+        repo_id: 331103973
+    'github/codeql-action@b96794f015dfd88f77b49b1c93e0fa7110f94c63':
+        ref: 'v4.38.0'
+        commit: 'sha1-b96794f015dfd88f77b49b1c93e0fa7110f94c63'
+        owner_id: 9919
+        repo_id: 259445878
+    'github/codeql-action@cdefb33c0f6224e58673d9004f47f7cb3e328b89':
         ref: 'v4.31.10'
         commit: 'sha1-cdefb33c0f6224e58673d9004f47f7cb3e328b89'
         owner_id: 9919
         repo_id: 259445878
-    'haskell-actions/setup@v2.7.5':
+    'haskell-actions/setup@ec49483bfc012387b227434aba94f59a6ecd0900':
         ref: 'v2.7.5'
         commit: 'sha1-ec49483bfc012387b227434aba94f59a6ecd0900'
         owner_id: 75048950
         repo_id: 623796603
-    'hyperpolymath/smtp-notify-action@v0.2.0':
+    'hyperpolymath/smtp-notify-action@ede1191ef6ff3ac02c4f4d9efdf837ee517e11d7':
         ref: 'v0.2.0'
         commit: 'sha1-ede1191ef6ff3ac02c4f4d9efdf837ee517e11d7'
         owner_id: 6759885
         repo_id: 1352485172
-    'leanprover/lean-action@v1.6.0':
+    'leanprover/lean-action@50fcf42d2e460296f1a34b402e990d1b24f8b596':
         ref: 'v1.6.0'
         commit: 'sha1-50fcf42d2e460296f1a34b402e990d1b24f8b596'
         owner_id: 7233018
         repo_id: 795738301
         uses:
-            - 'actions/cache@v5'
-    'mlugg/setup-zig@v2.2.1':
+            - 'actions/cache@caa296126883cff596d87d8935842f9db880ef25'
+    'metadatastician/standards@e1c095dfbaacf36cbabcb8ea58f169171e8e37a7':
+        ref: 'e1c095dfbaacf36cbabcb8ea58f169171e8e37a7'
+        commit: 'sha1-e1c095dfbaacf36cbabcb8ea58f169171e8e37a7'
+        owner_id: 297579217
+        repo_id: 1116521501
+        uses:
+            - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+            - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+            - 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'
+            - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+            - 'denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed'
+            - 'erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124'
+            - 'github/codeql-action@b96794f015dfd88f77b49b1c93e0fa7110f94c63'
+            - 'oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6'
+            - 'step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a'
+    'mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29':
         ref: 'v2.2.1'
         commit: 'sha1-d1434d08867e3ee9daa34448df10607b98908d29'
         owner_id: 7289241
         repo_id: 812112570
-    'ossf/scorecard-action@v2.4.3':
+    'ossf/scorecard-action@4eaacf0543bb3f2c246792bd56e8cdeffafb205a':
         ref: 'v2.4.3'
         commit: 'sha1-4eaacf0543bb3f2c246792bd56e8cdeffafb205a'
         owner_id: 67707773
         repo_id: 421101922
+    'oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6':
+        ref: 'v2.2.0'
+        commit: 'sha1-0c5077e51419868618aeaa5fe8019c62421857d6'
+        owner_id: 108928776
+        repo_id: 512644635
+    'step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a':
+        ref: 'v2.22.4'
+        commit: 'sha1-1d88384fd173af6ecb012dfd0264a306b711241a'
+        owner_id: 88700172
+        repo_id: 422287306

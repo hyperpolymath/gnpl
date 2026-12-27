@@ -19,8 +19,9 @@ returns a warranted account or an explicit refusal, with no partial account on
 failure. See link:narration-slice.adoc[the surface, commands and trust boundary].
 
 `test/NarrationTest.lean` supplies 35 checks, including actual CLI invocations.
-The interpretation is independent of the private storage modules; it is not yet
-connected to a live Lithoglyph journal or Glyphbase.
+The interpreter is independent of the private storage modules. A separate
+link:LITHOGLYPH.adoc[read-only reader] supplies snapshots from a dedicated
+Lithoglyph journal. Glyphbase integration remains open.
 
 == What the executable substrate does
 
@@ -58,7 +59,7 @@ the evaluator can preserve their typed semantics.
 * Checked update/delete lowering in this pipeline: refused until schema
   validation is implemented.
 * General warrant derivations, temporal/causal event semantics, confidence
-  composition, live journal import and durable account storage remain outside
+  composition, arbitrary transaction replay and durable account storage remain outside
   the implemented narration fragment.
 
 == Proof scope
@@ -75,7 +76,7 @@ not extend to the private substrate or to claims of external truth.
 
 The private parser and pipeline no longer require executable parser axioms or the
 unconditional inferred-insert typing axiom. This is not an axiom-free library:
-the validator still depends on its existing floating-point equality assumption,
-and other modules retain assumptions. A successful build or test suite is not a
+the old floating-point equality axiom was removed but other modules retain
+assumptions. See link:proof-debt.adoc[the scoped inventory]. A successful build or test suite is not a
 proof of the whole language. Historical total counts in older status documents
 must not be treated as a current trusted-base inventory.

@@ -77,7 +77,7 @@ It cannot silently drop an unwarranted assertion or reorder the telling.
 A warrant for an old snapshot is not a warrant for a changed snapshot.
 Historical accounts remain accounts of their original snapshots.
 
-Lean checks two general properties in `src/Gnpl/Core.lean`:
+The two original narration properties are defined in `src/Gnpl/Core.lean`:
 
 * Withdrawn evidence cannot satisfy the direct-evidence support rule.
 * Every checked narration contains exactly the requested claims in their order.
@@ -86,8 +86,8 @@ These properties are about the encoded rule and projection, not external truth
 or arbitrary narrative inference. Lean's transitive axiom audit reports only
 `propext` (propositional extensionality) for `narrate` and both theorems.
 `test/NarrationProofAudit.lean` checks this diagnostic during every default build.
-The kernel imports Lean/Std and does not depend on the storage substrate's
-floating-point equality assumption.
+The kernel imports Lean/Std. See link:../PROOF-PROGRESS.adoc[proof progress]
+for the withdrawal transition lemmas and their scope.
 
 The `rival` library operation detects different values for the same subject/slot
 across two checked accounts of the same snapshot. It retains both accounts. It
@@ -100,6 +100,6 @@ real executable invocations and their JSON/exit-code checks. It covers warranted
 accounts, inaccessible/mismatched/missing evidence, thresholds, malformed input,
 rival accounts, source withdrawal and preservation under an unrelated withdrawal.
 
-Next: a read-only Lithoglyph journal adapter supplying this snapshot contract,
-then checked derivation chains and explicit temporal/partial-order semantics.
+The link:LITHOGLYPH.adoc[optional Lithoglyph reader] supplies the same snapshot
+contract. Checked derivation chains and explicit temporal semantics remain open.
 Durable account storage and Glyphbase rendering remain separate integration work.

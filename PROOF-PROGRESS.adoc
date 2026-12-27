@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
 // SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 = GNPL proof progress
-:revdate: 2026-09-07
+:revdate: 2026-12-27
 
-Observation horizon: the local Lean 4.15.0 build and focused tests on 2026-09-07.
-This is a scoped account of the narration fragment, not a whole-repository
-verification, remote CI or deployment claim.
+The direct-evidence proof obligations below apply to Lean 4.15.0. The
+storage reader has independent integration tests. There is no machine-checked
+correspondence between Zig replay and the Lean transition.
 
 == Implemented construction discipline
 
@@ -24,16 +24,24 @@ It does not accept an unconditional witness or a descriptive proof blob.
 | Evidence marked withdrawn cannot satisfy the direct-evidence support rule.
 | `narration_preserves_projection`
 | The checked narration's claims equal the requested claims in their telling order.
+| `withdraw_revision`
+| A successful logical withdrawal increments the revision once.
+| `withdraw_marks_id`
+| Every occurrence of the selected ID in the result is marked withdrawn.
+| `withdraw_preserves_other`
+| A previously supported request with another ID retains support from the same evidence.
 |===
 
-Lean's transitive axiom report for `narrate` and both theorems is `[propext]`.
+The axiom audit expects no axioms for `withdraw_revision` and
+`withdraw_marks_id`. It expects `[propext]` for `narrate` and the three
+remaining theorems.
 `test/NarrationProofAudit.lean` checks that exact diagnostic during the default
-build. A deliberately wrong expectation in an isolated scratch file was rejected
-with exit 1; the real audit builds successfully.
+build. A mismatch fails the target, including a change to a smaller set of
+assumptions. See link:docs/STATE-OF-PLAY.adoc[the candidate checkpoint].
 
-The narration kernel imports Lean/Std independently of the private substrate's
-floating-point equality assumption. The substrate retains other proof debt;
-historical totals in link:docs/proof-debt.adoc[] are not a current axiom inventory.
+The narration kernel imports Lean/Std independently of the private substrate.
+The substrate has removed its floating-point equality axiom and retains other proof debt.
+Historical totals in link:docs/proof-debt.adoc[] are not a current axiom inventory.
 
 == Executable evidence
 
@@ -48,8 +56,9 @@ That gate detects incomplete-proof diagnostics, not every assumption.
 
 == Remaining obligations
 
-* Live Lithoglyph import must preserve source attribution, visibility, consistent
-  revision identity and withdrawal semantics.
+* The link:docs/LITHOGLYPH.adoc[real-store test] covers a dedicated append-only
+  journal. General transaction replay, authenticated provenance and a formal
+  storage-to-kernel correspondence remain open.
 * Additional warrant derivations need explicit rules and soundness properties.
 * Temporal/partial-order semantics and richer account relations need definition.
 * Confidence composition remains open; integer threshold checks do not settle it.

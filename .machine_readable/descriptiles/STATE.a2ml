@@ -5,19 +5,27 @@
 [metadata]
 project = "gnpl"
 version = "0.3.0"
-last-updated = "2026-09-07"
+last-updated = "2026-12-27"
 status = "active"
 
 [project-context]
 name = "GNPL"
 purpose = "Warranted accounts, focalization and rival interpretations over evidence."
-phase = "implemented direct-evidence narration fragment; live journal integration next"
+phase = "0.4.0 Core candidate for dedicated journal replay, unsigned and unreleased"
 maturity = "experimental"
 
 [implemented]
 narration = "src/Gnpl/: typed direct-evidence warrants and accounts, focalization, telling order, limited rival relation and hypothetical withdrawal"
 cli = "src/GnplMain.lean: narrate and counterfactual over versioned imported snapshots"
 private-substrate = "Complete-statement parsing and schema-validated in-memory insertion/retrieval fragment; historical namespace is not a public language or fixed lowering target"
+
+[journal-candidate]
+revision = "798ca266ec07d9ed6ae50a6bf167dc5ff6a787ce"
+store = "3c3aaab0b662b2faa8213d4ece3ffc8db37c9781"
+integration = "Run 52072033918 job 161008872624 passed the real append, replay, fork, refusal and damage controls"
+audit = "That build failed on one incorrect expected diagnostic. Require a clean full rerun after correcting it"
+scope = "Dedicated append-only journal, up to 512 events. No ordinary mutation log support"
+guide = "docs/LITHOGLYPH.adoc"
 
 [verification]
 horizon = "Local working tree on 2026-09-07, Lean 4.15.0; remote CI and deployment not established"
@@ -36,16 +44,16 @@ ffi = "Separate boundary; not covered by lake test and not reverified in this ch
 inputs = "Imported source attribution, audience and integer scores are trusted declarations; no source authentication or external truth claim"
 warrant = "Exact claim match, present active evidence, audience membership, nonblank provenance fields and explicit threshold"
 confidence = "Declared integer in 0–100; no composition, probability, source ranking or entrenchment semantics"
-proof-scope = "New narration kernel is independent of private storage assumptions; private modules retain proof debt, including floating-point equality"
+proof-scope = "New narration kernel is independent of private storage assumptions; private modules retain proof debt, D5 closed in December"
 wire = "Readable JSON warrant trail; erased Lean proofs are not portable proof certificates"
 
 [known-limits]
-narration = ["Live Lithoglyph journal adapter", "General derivation chains", "Partial-order and temporal event semantics", "General account relations and search", "Confidence composition", "Durable account storage and Glyphbase rendering"]
+narration = ["General transaction log replay", "General derivation chains", "Partial-order and temporal event semantics", "General account relations and search", "Confidence composition", "Durable account storage and Glyphbase rendering"]
 private-pipeline-refuses = ["Unverified attached-proof mode", "Persistent execution", "Complete IR interchange", "Unchecked update/delete lowering"]
 initialisation = "REQUIRES_INITIALISATION.adoc lists unresolved conduct/security facts in the current AsciiDoc sources; no values invented"
 
 [critical-next-actions]
-actions = ["Connect a consistent real Lithoglyph snapshot and test cited versus unrelated withdrawal across revisions", "Define and prove additional warrant derivation rules", "Keep broader confidence and temporal semantics explicit before implementation"]
+actions = ["Verify the final candidate, sign and reproduce before tagging", "Define and prove additional warrant derivation rules", "Keep broader confidence and temporal semantics explicit before implementation"]
 
 [history-landmines]
 notes = ["The extract from nextgen-databases was a squash; granular history survives in its _split_gnpl branch. Never prune it.", "Do not replay superseded sweep branches that reintroduce boilerplate or an incompatible licence.", "July proof-debt totals and external CI issue statuses are historical; this checkpoint does not revalidate them."]
