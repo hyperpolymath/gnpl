@@ -35,8 +35,9 @@ before signing. No baseline or exclusions were added.
   the missing mirror workflow. No external replication was enabled here.
 * The private bridge now returns a sentinel-checked slice for the error
   message. Its focused Zig test covers truncation, reuse and the empty string.
-  The separate `ffi/zig/src/main.zig` still needs an ABI review of pointer
-  conversions and alignment. The journal reader imports neither FFI.
+  The journal reader does not import this bridge. The `ffi/zig/` tree, removed
+  in #7 and restored by a later import, did not compile under Zig 0.16.0 and has
+  been removed again.
 * The advisory scanner counted the two occurrences of the literal keyword
   in `test/LexerTest.lean` as proof holes. They exercise the lexer token
   `kwSorry`. Keep the test and the Lean build diagnostic check. The container
