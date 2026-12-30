@@ -17,6 +17,7 @@ workflows:
         - 'metadatastician/standards@de59a42e2b9ab1ea69209663a09117c4f51dfb70'
     '.github/workflows/hypatia-scan.yml':
         - 'metadatastician/standards@de59a42e2b9ab1ea69209663a09117c4f51dfb70'
+        - 'metadatastician/standards@8d4f32860a644b5d66e92a633e4f9c6146bdf37e'
     '.github/workflows/label-triage.yml': []
     '.github/workflows/labels.yml': []
     '.github/workflows/lean-build.yml':
@@ -137,9 +138,22 @@ dependencies:
         repo_id: 795738301
         uses:
             - 'actions/cache@caa296126883cff596d87d8935842f9db880ef25'
-    'metadatastician/standards@de59a42e2b9ab1ea69209663a09117c4f51dfb70':
-        ref: 'de59a42e2b9ab1ea69209663a09117c4f51dfb70'
-        commit: 'sha1-de59a42e2b9ab1ea69209663a09117c4f51dfb70'
+    'metadatastician/standards@8d4f32860a644b5d66e92a633e4f9c6146bdf37e':
+        ref: '8d4f32860a644b5d66e92a633e4f9c6146bdf37e'
+        commit: 'sha1-8d4f32860a644b5d66e92a633e4f9c6146bdf37e'
+        owner_id: 297579217
+        repo_id: 1116521501
+        uses:
+            - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+            - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+            - 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'
+            - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+            - 'erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124'
+            - 'github/codeql-action@b96794f015dfd88f77b49b1c93e0fa7110f94c63'
+            - 'step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a'
+    'metadatastician/standards@e1c095dfbaacf36cbabcb8ea58f169171e8e37a7':
+        ref: 'e1c095dfbaacf36cbabcb8ea58f169171e8e37a7'
+        commit: 'sha1-e1c095dfbaacf36cbabcb8ea58f169171e8e37a7'
         owner_id: 297579217
         repo_id: 1116521501
         uses:
