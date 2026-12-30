@@ -14,8 +14,9 @@ workflows:
         - 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8'
         - 'github/codeql-action@cdefb33c0f6224e58673d9004f47f7cb3e328b89'
     '.github/workflows/governance.yml':
-        - 'metadatastician/standards@e1c095dfbaacf36cbabcb8ea58f169171e8e37a7'
+        - 'metadatastician/standards@de59a42e2b9ab1ea69209663a09117c4f51dfb70'
     '.github/workflows/hypatia-scan.yml':
+        - 'metadatastician/standards@de59a42e2b9ab1ea69209663a09117c4f51dfb70'
         - 'metadatastician/standards@8d4f32860a644b5d66e92a633e4f9c6146bdf37e'
     '.github/workflows/label-triage.yml': []
     '.github/workflows/labels.yml': []

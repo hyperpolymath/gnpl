@@ -18,6 +18,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   hypatia:
-    uses: metadatastician/standards/.github/workflows/hypatia-scan-reusable.yml@8d4f32860a644b5d66e92a633e4f9c6146bdf37e
+    uses: metadatastician/standards/.github/workflows/hypatia-scan-reusable.yml@de59a42e2b9ab1ea69209663a09117c4f51dfb70
     with:
       block-on-high: true
